@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Clip Maker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#090b18;color:white;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #242743}
+.logo{font-size:22px;font-weight:bold;color:#a78bfa}
+.logo span{color:white}
+main{max-width:850px;margin:55px auto;padding:20px;text-align:center}
+.tag{color:#a78bfa;background:#211641;padding:9px 16px;border-radius:20px;display:inline-block;font-size:13px}
+h1{font-size:clamp(32px,7vw,53px);margin:24px 0 15px;line-height:1.15}
+h1 span{color:#a78bfa}
+.sub{color:#a6a8bd;line-height:1.6;margin-bottom:32px}
+.panel{background:#14172a;border:1px solid #303451;border-radius:18px;padding:24px;text-align:left}
+label{display:block;margin:16px 0 9px;font-weight:bold}
+input,button{font-size:15px}
+input[type=text],input[type=number]{width:100%;padding:15px;background:#0b0e1c;border:1px solid #383d5b;border-radius:10px;color:white;outline:none}
+input:focus{border-color:#a78bfa}
+.tabs{display:flex;gap:10px;margin:20px 0}
+button{cursor:pointer;border:0;border-radius:10px;padding:13px 17px;font-weight:bold}
+.tab{background:#252941;color:#bbb;flex:1}
+.tab.active,.primary{background:linear-gradient(120deg,#7138e8,#a855f7);color:white}
+.primary{width:100%;margin-top:18px}
+.upload{display:block;padding:18px;border:1px dashed #77709f;border-radius:12px;text-align:center;color:#c4b5fd;cursor:pointer}
+input[type=file]{display:none}
+video{width:100%;max-height:350px;margin-top:15px;border-radius:12px;background:#000}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hidden{display:none}
+#message{margin-top:16px;color:#c4b5fd;line-height:1.5}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:25px}
+.feature{background:#14172a;border:1px solid #303451;padding:16px;border-radius:12px;font-size:13px;color:#bbb}
+.feature strong{display:block;color:white;margin-bottom:7px}
+footer{padding:25px;text-align:center;color:#777;font-size:12px}
+@media(max-width:520px){main{margin:25px auto}.panel{padding:17px}.features{grid-template-columns:1fr}.times{gap:8px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">▶ <span>AI Clip Maker</span></div>
+<div style="color:#aaa;font-size:12px">BETA VERSION</div>
+</header>
+
+<main>
+<div class="tag">✦ YOUR VIDEO CLIPPING STUDIO</div>
+<h1>Turn Long Videos<br>Into <span>Short Clips.</span></h1>
+<p class="sub">Upload a video, choose your clipping mode and prepare short-form content for your social media.</p>
+
+<section class="panel">
+<label>Choose your video</label>
+<label class="upload" for="file">📁 Tap here to upload a video</label>
+<input type="file" id="file" accept="video/*">
+<video id="video" controls class="hidden"></video>
+
+<label>Or enter a YouTube URL</label>
+<input type="text" id="youtube" placeholder="Paste YouTube video link here">
+
+<div class="tabs">
+<button class="tab active" id="autoTab" onclick="mode('auto')">✨ AI Automatic</button>
+<button class="tab" id="manualTab" onclick="mode('manual')">✂ Manual Clip</button>
+</div>
+
+<div id="autoBox">
+<p style="color:#bbb;line-height:1.6">AI mode will identify interesting moments and suggest clips automatically. The AI processing engine will be connected in a later version.</p>
+<button class="primary" onclick="alert('AI processing engine is not connected yet. We will add it in a later version.')">Find Best Moments</button>
+</div>
+
+<div id="manualBox" class="hidden">
+<p style="color:#bbb;margin-bottom:15px">Choose the start and end time for your clip.</p>
+<div class="times">
+<div><label>Start (seconds)</label><input type="number" id="start" min="0" value="0"></div>
+<div><label>End (seconds)</label><input type="number" id="end" min="1" value="30"></div>
+</div>
+<button class="primary" onclick="makeClip()">Prepare Clip</button>
+</div>
+<div id="message"></div>
+</section>
+
+<div class="features">
+<div class="feature"><strong>✦ AI Clipping</strong>Automatic highlights (coming soon)</div>
+<div class="feature"><strong>✂ Manual Editing</strong>Choose your own timestamps</div>
+<div class="feature"><strong>▣ Vertical Video</strong>Shorts and Reels format (coming soon)</div>
+</div>
+</main>
+<footer>AI Clip Maker · Built with creativity</footer>
+
+<script>
+const video=document.getElementById('video');
+const file=document.getElementById('file');
+const message=document.getElementById('message');
+
+function mode(type){
+document.getElementById('autoBox').classList.toggle('hidden',type!=='auto');
+document.getElementById('manualBox').classList.toggle('hidden',type!=='manual');
+document.getElementById('autoTab').classList.toggle('active',type==='auto');
+document.getElementById('manualTab').classList.toggle('active',type==='manual');
+message.textContent='';
+}
+
+file.addEventListener('change',()=>{
+if(file.files.length){
+video.src=URL.createObjectURL(file.files[0]);
+video.classList.remove('hidden');
+message.textContent='Video loaded successfully!';
+}
+});
+
+function makeClip(){
+if(!file.files.length){
+message.textContent='Please upload a video first. YouTube link processing is not connected yet.';
+return;
+}
+const start=Number(document.getElementById('start').value);
+const end=Number(document.getElementById('end').value);
+if(start<0||end<=start){
+message.textContent='Please enter a valid start and end time.';
+return;
+}
+if(Number.isFinite(video.duration)&&end>video.duration){
+message.textContent='End time is longer than the uploaded video.';
+return;
+}
+video.currentTime=start;
+video.play();
+message.textContent='Clip preview started from '+start+' seconds. End time: '+end+' seconds. Export will be added in the next version.';
+video.ontimeupdate=()=>{
+if(video.currentTime>=end){
+video.pause();
+video.ontimeupdate=null;
+}
+};
+}
+</script>
+</body>
+</html>
